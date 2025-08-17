@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main>
+    <a href="/">← Back to Libraries</a>
+    <div id="library-detail" data-branch-id="<%= id %>"></div>
+  </main>
+  <script type="module">
+    import { loadKmlXml, getPlacemarkById } from '/js/shared-kml.js';
+
+    async function renderDetail() {
+      const container = document.getElementById('library-detail');
+      const id = container.getAttribute('data-branch-id');
+      try {
+        const xml = await loadKmlXml('/library-data.kml');
+        const placemark = getPlacemarkById(xml, id);
+        if (!placemark) {
+          container.innerHTML = `<p>Branch not found.</p>`;
+          return;
+        }
+        const ns = 'http://www.opengis.net/kml/2.2';
+        const name = placemark.getElementsByTagNameNS(ns, 'name')[0]?.textContent || '';
+        const address = placemark.getElementsByTagNameNS(ns, 'address')[0]?.textContent || '';
+        const phone = placemark.getElementsByTagNameNS(ns, 'phoneNumber')[0]?.textContent || '';
+
+        container.innerHTML = `
+          <h1>${name}</h1>
+          <p><strong>Address:</strong> ${address}</p>
+          <p><strong>Phone:</strong> ${phone}</p>
+        `;
+      } catch (err) {
+        container.innerHTML = `<p>Failed to load details.</p>`;
+        console.error(err);
+      }
+    }
+
+    renderDetail();
+  </script>
+</body>
+  
+</html>
+
+
